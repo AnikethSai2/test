@@ -301,14 +301,142 @@ Never assume requested entities already exist in Drift.
 | Repository Pattern | ✅ |
 | Riverpod | ✅ |
 | go_router | ✅ |
+| Folder Structure | ✅ |
+| Dependency Injection | ✅ |
 
 ---
 
-# Pending Decisions
 
-- Folder Structure
-- Dependency Injection
-- Error Handling
+---
+
+# 6. Folder Structure
+
+**Status:** Frozen ✅
+
+## Project Structure
+
+```text
+lib/
+
+app/
+
+core/
+    domain/
+    infrastructure/
+
+features/
+    onboarding/
+    groups/
+    expenses/
+    settlements/
+    settings/
+
+main.dart
+
+test/
+    integration/
+```
+
+## Shared Domain
+
+`core/domain` contains only concepts genuinely shared across multiple features.
+
+Examples include:
+
+- Shared domain entities
+- Shared value objects
+- Shared domain services (e.g. BalanceCalculator, DebtSimplifier)
+
+Feature-specific business rules remain inside their respective features.
+
+Move code into `core/domain` only after it has proven to be shared by multiple features.
+
+---
+
+## Shared Infrastructure
+
+`core/infrastructure` contains technical concerns shared by the application.
+
+Examples include:
+
+- Drift database
+- Routing
 - Logging
-- Testing Strategy
-- Design System
+- Theme
+- Error handling
+- Constants
+- Utility classes
+
+Business rules never belong in `core/infrastructure`.
+
+---
+
+## Feature Structure
+
+Every feature follows the same structure.
+
+```text
+feature/
+
+    data/
+
+    domain/
+
+    presentation/
+        screens/
+        widgets/
+        providers/
+        routes.dart
+
+    di.dart
+```
+
+---
+
+# 7. Dependency Injection
+
+**Status:** Frozen ✅
+
+Each feature owns its own dependency registration.
+
+Example:
+
+```text
+expenses/
+    di.dart
+
+groups/
+    di.dart
+
+settings/
+    di.dart
+```
+
+Each feature registers:
+
+- repositories
+- use cases
+- providers
+
+The application bootstrap assembles these registrations.
+
+Avoid a monolithic global dependency registration file.
+
+---
+
+# 8. Shared Domain Services
+
+Cross-feature business logic belongs in shared domain services.
+
+Examples:
+
+- Balance calculation
+- Debt simplification
+
+These services:
+
+- contain pure business logic
+- contain no Flutter
+- contain no Riverpod
+- contain no Drift
+- contain no repository implementations
